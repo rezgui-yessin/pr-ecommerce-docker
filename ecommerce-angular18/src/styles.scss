@@ -1,0 +1,10 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Custom Global Overrides if needed, but keeping it minimal for Tailwind */
+html,
+body {
+  @apply h-full bg-gray-50 text-slate-900;
+  font-family: 'Inter', sans-serif;
+}
