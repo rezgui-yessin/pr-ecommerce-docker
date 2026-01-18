@@ -14,15 +14,13 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
     show-sql: true
-    flyway:
-      baseline-on-migrate: true
-      enabled: true
+
   
   mail:
     host: smtp.gmail.com
     port: 587
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
+    username: ${MAIL_USERNAME:placeholder@example.com}
+    password: ${MAIL_PASSWORD:placeholder}
     properties:
       mail:
         smtp:
@@ -37,7 +35,7 @@ spring:
 
 stripe:
   api:
-    key: ${STRIPE_API_KEY}
+    key: ${STRIPE_API_KEY:placeholder_key}
 
 jwt:
   secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970

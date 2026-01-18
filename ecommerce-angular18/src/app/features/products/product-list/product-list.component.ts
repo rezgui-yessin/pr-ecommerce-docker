@@ -5,82 +5,105 @@ import { ProductService } from '../../../core/services/product.service';
 import { CategoryService } from '../../../core/services/common.service';
 import { Product, Category } from '../../../shared/models';
 import { ProductCardComponent } from '../../../shared/components/product-card/product-card.component';
-import { Observable, combineLatest, map, startWith, BehaviorSubject } from 'rxjs';
+import { Observable, combineLatest, map, BehaviorSubject } from 'rxjs';
 
 @Component({
   selector: 'app-product-list',
   standalone: true,
   imports: [CommonModule, FormsModule, ProductCardComponent],
   template: `
-    <div class="container mt-4">
-      <div class="filters">
-        <input type="text" [(ngModel)]="searchTerm" (ngModelChange)="onSearch()" placeholder="Search products..." class="form-control mb-4">
-        
-        <div class="categories mb-4">
-          <button 
-            [class.active]="selectedCategory === null"
-            (click)="filterCategory(null)" 
-            class="btn-category">All</button>
-          <button 
-            *ngFor="let cat of categories$ | async" 
-            [class.active]="selectedCategory === cat.id"
-            (click)="filterCategory(cat.id)" 
-            class="btn-category">{{ cat.name }}</button>
+    <div class="bg-gray-50 min-h-screen pb-12">
+      <!-- Header -->
+      <div class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <h1 class="text-3xl font-display font-bold text-slate-900">All Products</h1>
+          <p class="text-slate-500 mt-2">Explore our premium collection of electronics and accessories.</p>
         </div>
       </div>
 
-      <div class="product-grid" *ngIf="filteredProducts$ | async as products">
-        <app-product-card *ngFor="let product of products" [product]="product"></app-product-card>
-        <div *ngIf="products.length === 0" class="no-results">
-          No products found.
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+          
+          <!-- Sidebar Filters -->
+          <aside class="w-full lg:w-64 flex-shrink-0">
+             <div class="bg-white rounded-xl shadow-sm border border-slate-100 p-6 sticky top-24">
+                <div class="mb-8">
+                  <h3 class="font-bold text-slate-900 mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                    Search
+                  </h3>
+                  <input 
+                    type="text" 
+                    [(ngModel)]="searchTerm" 
+                    (ngModelChange)="onSearch()" 
+                    placeholder="Search products..." 
+                    class="input-field bg-gray-50 text-sm"
+                  >
+                </div>
+
+                <div>
+                   <h3 class="font-bold text-slate-900 mb-4 flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2 text-primary-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7" />
+                    </svg>
+                    Categories
+                  </h3>
+                   <div class="space-y-2">
+                      <button 
+                        (click)="filterCategory(null)"
+                        [class.text-primary-600]="selectedCategory === null"
+                        [class.font-semibold]="selectedCategory === null"
+                        [class.bg-primary-50]="selectedCategory === null"
+                        class="w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-gray-50 hover:text-primary-600 transition-colors flex items-center justify-between group"
+                      >
+                        All Categories
+                        <span *ngIf="selectedCategory === null" class="w-1.5 h-1.5 rounded-full bg-primary-600"></span>
+                      </button>
+                      
+                      <button 
+                        *ngFor="let cat of categories$ | async" 
+                        (click)="filterCategory(cat.id)"
+                        [class.text-primary-600]="selectedCategory === cat.id"
+                        [class.font-semibold]="selectedCategory === cat.id"
+                        [class.bg-primary-50]="selectedCategory === cat.id"
+                        class="w-full text-left px-3 py-2 rounded-lg text-slate-600 hover:bg-gray-50 hover:text-primary-600 transition-colors flex items-center justify-between group"
+                      >
+                        {{ cat.name }}
+                        <span *ngIf="selectedCategory === cat.id" class="w-1.5 h-1.5 rounded-full bg-primary-600"></span>
+                      </button>
+                   </div>
+                </div>
+             </div>
+          </aside>
+
+          <!-- Product Grid -->
+          <div class="flex-1">
+             <div class="mb-6 flex items-center justify-between">
+                <p class="text-slate-500 text-sm">Showing results</p>
+                <!-- Sort Dropdown placeholder could go here -->
+             </div>
+
+             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" *ngIf="filteredProducts$ | async as products">
+                <app-product-card *ngFor="let product of products" [product]="product"></app-product-card>
+                
+                <div *ngIf="products.length === 0" class="col-span-full py-12 text-center">
+                   <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gray-100 mb-4">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                   </div>
+                   <h3 class="text-lg font-bold text-slate-900">No products found</h3>
+                   <p class="text-slate-500 mt-2">Try adjusting your search or filters.</p>
+                   <button (click)="resetFilters()" class="mt-4 text-primary-600 font-medium hover:underline">Clear all filters</button>
+                </div>
+             </div>
+          </div>
         </div>
       </div>
     </div>
-  `,
-  styles: [`
-    .filters {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
-    }
-    .form-control {
-      padding: 0.8rem;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-      font-size: 1rem;
-      width: 100%;
-      max-width: 400px;
-    }
-    .categories {
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-    .btn-category {
-      background: white;
-      border: 1px solid #ddd;
-      padding: 0.5rem 1rem;
-      border-radius: 20px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .btn-category:hover, .btn-category.active {
-      background: #007bff;
-      color: white;
-      border-color: #007bff;
-    }
-    .product-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 2rem;
-    }
-    .no-results {
-      grid-column: 1 / -1;
-      text-align: center;
-      padding: 2rem;
-      color: #777;
-    }
-  `]
+  `
 })
 export class ProductListComponent implements OnInit {
   private productService = inject(ProductService);
@@ -122,5 +145,12 @@ export class ProductListComponent implements OnInit {
   filterCategory(id: number | null) {
     this.selectedCategory = id;
     this.categorySubject.next(id);
+  }
+
+  resetFilters() {
+    this.searchTerm = '';
+    this.selectedCategory = null;
+    this.searchSubject.next('');
+    this.categorySubject.next(null);
   }
 }

@@ -3,85 +3,94 @@ import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { AuthLayoutComponent } from '../auth-layout.component';
 
 @Component({
   selector: 'app-register',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, AuthLayoutComponent],
   template: `
-    <div class="auth-container">
-      <div class="auth-box">
-        <h2>Register</h2>
-        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
-          
-          <div class="form-group">
-             <label>Full Name</label>
-             <input type="text" formControlName="fullName" class="form-control">
-             <div class="error" *ngIf="registerForm.get('fullName')?.touched && registerForm.get('fullName')?.invalid">Name is required</div>
+    <app-auth-layout 
+      title="Create Account" 
+      subtitle="Start your 30-day free trial today"
+    >
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-6">
+        <!-- Full Name Input -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+          <input 
+            type="text" 
+            formControlName="fullName" 
+            class="input-field"
+            [class.border-red-500]="registerForm.get('fullName')?.touched && registerForm.get('fullName')?.invalid"
+            placeholder="John Doe"
+          >
+          <div *ngIf="registerForm.get('fullName')?.touched && registerForm.get('fullName')?.invalid" class="text-red-500 text-xs mt-1">
+            Name is required.
           </div>
+        </div>
 
-          <div class="form-group">
-            <label>Email</label>
-            <input type="email" formControlName="email" class="form-control">
-            <div class="error" *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.invalid">Valid email is required</div>
+        <!-- Email Input -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+          <input 
+            type="email" 
+            formControlName="email" 
+            class="input-field"
+            [class.border-red-500]="registerForm.get('email')?.touched && registerForm.get('email')?.invalid"
+            placeholder="john@example.com"
+          >
+          <div *ngIf="registerForm.get('email')?.touched && registerForm.get('email')?.invalid" class="text-red-500 text-xs mt-1">
+            Valid email is required.
           </div>
+        </div>
 
-          <div class="form-group">
-            <label>Password</label>
-            <input type="password" formControlName="password" class="form-control">
-            <div class="error" *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.invalid">Min 6 chars required</div>
+        <!-- Password Input -->
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Password</label>
+          <input 
+            type="password" 
+            formControlName="password" 
+            class="input-field"
+            [class.border-red-500]="registerForm.get('password')?.touched && registerForm.get('password')?.invalid"
+            placeholder="Min. 6 characters"
+          >
+          <div *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.invalid" class="text-red-500 text-xs mt-1">
+            Password must be at least 6 characters.
           </div>
+        </div>
 
-          <div class="error-msg" *ngIf="error">{{ error }}</div>
+        <!-- Submit Button -->
+        <button 
+          type="submit" 
+          [disabled]="registerForm.invalid || isLoading" 
+          class="w-full btn-primary flex justify-center items-center py-3"
+        >
+          <span *ngIf="!isLoading">Create Account</span>
+          <span *ngIf="isLoading" class="flex items-center">
+            <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            Creating...
+          </span>
+        </button>
 
-          <button type="submit" [disabled]="registerForm.invalid || isLoading" class="btn-submit">
-            {{ isLoading ? 'Registering...' : 'Register' }}
-          </button>
+        <!-- Error Message -->
+        <div *ngIf="error" class="bg-red-50 text-red-600 p-3 rounded-lg text-sm text-center">
+          {{ error }}
+        </div>
 
-           <div class="links">
-             Already have an account? <a routerLink="/auth/login">Login here</a>
-           </div>
-        </form>
-      </div>
-    </div>
-  `,
-  styles: [`
-    .auth-container {
-      display: flex;
-      justify-content: center;
-      padding-top: 4rem;
-    }
-    .auth-box {
-      width: 100%;
-      max-width: 400px;
-      background: white;
-      padding: 2rem;
-      border-radius: 8px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    }
-    h2 { text-align: center; margin-bottom: 2rem; }
-    .form-group { margin-bottom: 1.5rem; }
-    .form-control {
-      width: 100%;
-      padding: 0.8rem;
-      border: 1px solid #ddd;
-      border-radius: 4px;
-    }
-    .error { color: red; font-size: 0.8rem; margin-top: 0.25rem; }
-    .error-msg { background: #ffe6e6; color: red; padding: 0.5rem; margin-bottom: 1rem; border-radius: 4px; }
-    .btn-submit {
-      width: 100%;
-      padding: 0.8rem;
-      background: #007bff;
-      color: white;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    .btn-submit:disabled { background: #ccc; }
-    .links { margin-top: 1rem; text-align: center; }
-    .links a { color: #007bff; text-decoration: none; }
-  `]
+        <!-- Login Link -->
+        <div class="text-center text-sm text-slate-600">
+          Already have an account? 
+          <a routerLink="/auth/login" class="font-bold text-primary-600 hover:text-primary-500 transition-colors">
+            Sign in
+          </a>
+        </div>
+      </form>
+    </app-auth-layout>
+  `
 })
 export class RegisterComponent {
   fb = inject(FormBuilder);

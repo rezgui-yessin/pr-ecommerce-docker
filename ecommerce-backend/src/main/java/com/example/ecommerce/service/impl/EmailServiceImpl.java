@@ -37,6 +37,11 @@ public class EmailServiceImpl implements EmailService {
     @Async
     @Override
     public void sendHtmlMessage(String to, String subject, String htmlBody) {
+        if (fromEmail == null || fromEmail.contains("placeholder")) {
+            log.warn("Email sending skipped: No valid credentials configured (from: {}).", fromEmail);
+            return;
+        }
+
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
@@ -52,5 +57,23 @@ public class EmailServiceImpl implements EmailService {
             log.error("Failed to send email to {}", to, e);
             // Don't throw exception to avoid breaking the main flow, just log it.
         }
+    }
+
+    @Async
+    @Override
+    public void sendContactMessage(com.example.ecommerce.dto.EmailRequest request) {
+        String to = "yassinedebich214@gmail.com";
+        String subject = "New Contact Message from " + request.getName() + ": " + request.getSubject();
+
+        StringBuilder body = new StringBuilder();
+        body.append("<h1>New Contact Message</h1>");
+        body.append("<p><strong>Name:</strong> ").append(request.getName()).append("</p>");
+        body.append("<p><strong>Email:</strong> ").append(request.getEmail()).append("</p>");
+        body.append("<p><strong>Subject:</strong> ").append(request.getSubject()).append("</p>");
+        body.append("<br/>");
+        body.append("<p><strong>Message:</strong></p>");
+        body.append("<p>").append(request.getMessage().replace("\n", "<br/>")).append("</p>");
+
+        sendHtmlMessage(to, subject, body.toString());
     }
 }
